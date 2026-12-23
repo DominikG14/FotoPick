@@ -118,6 +118,11 @@ class FlowTests(TestCase):
         self.assertEqual(resp.context['total'], 1)
         resp = self.client.get(reverse('photos:gallery'), {'person': [ania.pk, tomek.pk], 'match': 'any'})
         self.assertEqual(resp.context['total'], 3)
+        # „tylko”: zdjęcie 0 ma samą Anię, 1 – Anię i Tomka, 2 – samego Tomka
+        resp = self.client.get(reverse('photos:gallery'), {'person': [ania.pk], 'match': 'only'})
+        self.assertEqual(resp.context['total'], 1)
+        resp = self.client.get(reverse('photos:gallery'), {'person': [ania.pk, tomek.pk], 'match': 'only'})
+        self.assertEqual(resp.context['total'], 1)
         resp = self.client.get(reverse('photos:gallery'), {'date_from': '2022-01-02'})
         self.assertEqual(resp.context['total'], 2)
 

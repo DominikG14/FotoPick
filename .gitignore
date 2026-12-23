@@ -4,3 +4,12 @@ __pycache__/
 db.sqlite3
 media/
 fotopick.log
+
+# Sekrety i lokalne ustawienia
+.env
+.env.*
+!.env.example
+*.sqlite3
+*.log
+.claude/settings.local.json
+staticfiles/

@@ -80,6 +80,12 @@ def filter_photos(qs, params):
     if person_ids:
         if params.get('match') == 'any':
             qs = qs.filter(persons__in=person_ids)
+        elif params.get('match') == 'only':
+            # wszystkie zaznaczone osoby i nikt poza nimi
+            for pid in person_ids:
+                qs = qs.filter(persons=pid)
+            others = Photo.persons.through.objects.exclude(person_id__in=person_ids)
+            qs = qs.exclude(pk__in=others.values('photo_id'))
         else:
             for pid in person_ids:
                 qs = qs.filter(persons=pid)

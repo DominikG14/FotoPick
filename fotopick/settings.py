@@ -10,22 +10,59 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
+import secrets
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+def _load_env(path):
+    """Wczytuje zmienne KLUCZ=wartość z pliku .env (nie nadpisuje już ustawionych)."""
+    if not path.exists():
+        return
+    for line in path.read_text(encoding='utf-8').splitlines():
+        line = line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in '"\'':
+            value = value[1:-1]
+        os.environ.setdefault(key.strip(), value)
+
+
+ENV_FILE = BASE_DIR / '.env'
+if not ENV_FILE.exists():
+    # pierwsze uruchomienie: utwórz .env z losowym kluczem (plik nie trafia do gita)
+    ENV_FILE.write_text(
+        f"DJANGO_SECRET_KEY='{secrets.token_urlsafe(50)}'\n"
+        "DJANGO_DEBUG=True\n"
+        "DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost\n",
+        encoding='utf-8',
+    )
+_load_env(ENV_FILE)
+
+
+def _env_bool(name, default=False):
+    return os.environ.get(name, str(default)).strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def _env_list(name, default=''):
+    return [x.strip() for x in os.environ.get(name, default).split(',') if x.strip()]
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-1c12rh(x%%q)fa2m7snluyai^oa&-d#4tbcne@&)*!5qs-n93^'
+SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = _env_bool('DJANGO_DEBUG', False)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = _env_list('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost')
 
 
 # Application definition
@@ -77,7 +114,7 @@ WSGI_APPLICATION = 'fotopick.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': os.environ.get('DJANGO_DB_PATH') or BASE_DIR / 'db.sqlite3',
     }
 }
 
@@ -120,7 +157,7 @@ STATIC_URL = 'static/'
 
 # Pliki multimedialne (zdjęcia)
 MEDIA_URL = 'media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = Path(os.environ.get('DJANGO_MEDIA_ROOT') or BASE_DIR / 'media')
 
 # Duże wgrywania (wiele zdjęć naraz, duże ZIP-y)
 DATA_UPLOAD_MAX_NUMBER_FILES = 2000

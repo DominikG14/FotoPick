@@ -52,8 +52,9 @@
       </div>
       <button type="button" class="add-rel" data-pick-persons="person" data-pick-title="Filtruj według osób"><span class="plus">+</span> Dodaj osobę</button>
       <div class="seg" role="radiogroup">
-        <label><input type="radio" name="match" value="all" data-autosubmit data-default {% if filters.match != 'any' %}checked{% endif %}><span title="Zdjęcia, na których są wszystkie zaznaczone osoby">wszyscy</span></label>
+        <label><input type="radio" name="match" value="all" data-autosubmit data-default {% if filters.match != 'any' and filters.match != 'only' %}checked{% endif %}><span title="Zdjęcia, na których są wszystkie zaznaczone osoby">wszyscy</span></label>
         <label><input type="radio" name="match" value="any" data-autosubmit {% if filters.match == 'any' %}checked{% endif %}><span title="Zdjęcia z którąkolwiek z zaznaczonych osób">ktokolwiek</span></label>
+        <label><input type="radio" name="match" value="only" data-autosubmit {% if filters.match == 'only' %}checked{% endif %}><span title="Zdjęcia tylko z zaznaczonymi osobami, bez nikogo innego">tylko</span></label>
       </div>
     </div>
 
