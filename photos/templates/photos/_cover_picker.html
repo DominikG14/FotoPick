@@ -1,0 +1,5 @@
+<div class="cover-picker" data-api="{% url 'photos:api_photos' %}">
+  <label>Zdjęcie albumu</label>
+  <input type="hidden" name="cover" value="{{ cover_id|default:'' }}">
+  <div class="cover-grid"></div>
+</div>

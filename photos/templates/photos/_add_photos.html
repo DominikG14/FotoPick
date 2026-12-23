@@ -1,0 +1,44 @@
+{% load pl %}
+{% comment %}Okno „Dodaj zdjęcia” — galeria z filtrami.{% endcomment %}
+<dialog id="add-photos" class="modal wide add-photos"
+        data-api="{% url 'photos:api_photos' %}"
+        data-present="{% if album %}in_album={{ album.pk }}{% else %}in_printset={{ printset.pk }}{% endif %}">
+  <div class="modal-head">
+    <h2>Dodaj zdjęcia</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Zamknij">×</button>
+  </div>
+
+
+  <div class="ap-pane" data-pane="gallery">
+    <div class="ap-filters">
+      {% if all_persons %}
+      <div class="ap-persons">
+        {% for person in all_persons %}<button type="button" class="ap-chip" data-person="{{ person.pk }}">{{ person.name }}</button>{% endfor %}
+      </div>
+      {% endif %}
+      <div class="ap-dates">
+        <label><span class="muted small">od</span><input type="date" data-filter="date_from"></label>
+        <label><span class="muted small">do</span><input type="date" data-filter="date_to"></label>
+        <label class="check-line"><input type="checkbox" data-filter="new"> tylko nowe</label>
+      </div>
+    </div>
+    <div class="ap-grid" tabindex="-1"></div>
+    <div class="ap-more" hidden><button type="button" class="link-btn">Pokaż więcej</button></div>
+
+    <form method="post" action="{% url 'photos:bulk_action' %}" class="ap-foot">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% if album %}
+      <input type="hidden" name="action" value="add_album"><input type="hidden" name="album" value="{{ album.pk }}">
+      {% else %}
+      <input type="hidden" name="action" value="add_printset"><input type="hidden" name="printset" value="{{ printset.pk }}">
+      {% endif %}
+      <div class="ap-ids"></div>
+      <span class="ap-count muted">Nic nie zaznaczono</span>
+      <span style="flex:1"></span>
+      <button type="button" data-close>Anuluj</button>
+      <button type="submit" class="primary ap-submit" disabled>Dodaj</button>
+    </form>
+  </div>
+
+</dialog>

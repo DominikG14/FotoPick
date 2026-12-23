@@ -1,0 +1,26 @@
+{% comment %}Pasek akcji dla zaznaczonych albumów (kafelki folderów).{% endcomment %}
+<div id="album-bar" class="bulkbar album-bar" data-bulk-url="{% url 'photos:albums_bulk' %}" data-download-url="{% url 'photos:albums_download' %}">
+  <div class="row">
+    <div class="group">
+      <span>Zaznaczono <span class="count" data-album-count>0</span> <span data-album-noun>albumów</span></span>
+      <button type="button" data-albums-select="none" title="Odznacz wszystkie (Esc)">✕</button>
+    </div>
+    <div class="group">
+      <button type="button" class="move" data-albums-move><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 13h6M13.5 10.5 16 13l-2.5 2.5"/></svg>Przenieś<span class="pick-target" hidden></span></button>
+      <button type="button" class="pick" data-albums-printset>Do wywołania<span class="pick-count" hidden></span></button>
+    </div>
+    <div class="group">
+      <button type="button" value="download" data-albums-download>⇩ Pobierz</button>
+      <button type="button" class="danger" data-albums-delete>Usuń</button>
+    </div>
+    <div class="group">
+      <button type="button" class="save" data-albums-save disabled title="Zapisz przeniesienie i do wywołania"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Zapisz</button>
+    </div>
+  </div>
+</div>
+<form id="albums-bulk-form" method="post" action="{% url 'photos:albums_bulk' %}" hidden>
+  {% csrf_token %}
+  <input type="hidden" name="action"><input type="hidden" name="parent"><input type="hidden" name="new_folder">
+  <input type="hidden" name="printset"><input type="hidden" name="new_printset"><input type="hidden" name="mode">
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+</form>

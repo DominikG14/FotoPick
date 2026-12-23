@@ -1,0 +1,72 @@
+{% extends "photos/base.html" %}
+{% block title %}{{ photo.original_name }}{% endblock %}
+{% block content %}
+{{ picker_catalog|json_script:"picker-catalog" }}
+{{ photo_json|json_script:"photo-data" }}
+<nav class="crumbs">
+  {% if owner_album %}<a href="{% url 'photos:albums' %}">Albumy</a>{% for a in owner_album.ancestors %}<span>›</span><a href="{{ a.get_absolute_url }}">{{ a.name }}</a>{% endfor %}<span>›</span><a href="{{ owner_album.get_absolute_url }}">{{ owner_album.name }}</a>
+  {% elif owner_printset %}<a href="{% url 'photos:printsets' %}">Do wywołania</a><span>›</span><a href="{{ owner_printset.get_absolute_url }}">{{ owner_printset.name }}</a>
+  {% else %}<a href="{% url 'photos:gallery' %}">Zdjęcia</a>{% endif %}
+  <span>›</span><strong>{{ photo.original_name }}</strong>
+</nav>
+<div class="page-head">
+  <h1 class="photo-title">{{ photo.original_name }}</h1>
+  <div class="actions">
+    {% if prev_id %}<a id="nav-prev" class="btn" href="{% url 'photos:photo_detail' prev_id %}{{ ctx_query }}" title="Poprzednie (←)">‹</a>{% endif %}
+    <span class="muted small">{{ position }} / {{ count }}</span>
+    {% if next_id %}<a id="nav-next" class="btn" href="{% url 'photos:photo_detail' next_id %}{{ ctx_query }}" title="Następne (→)">›</a>{% endif %}
+    <a class="btn" href="{{ photo.image.url }}" download="{{ photo.original_name }}">⇩ Pobierz</a>
+  </div>
+</div>
+
+<div class="detail" id="photo-detail">
+  <div class="viewer"><a href="{{ photo.image.url }}" target="_blank"><img src="{{ photo.image.url }}" alt="{{ photo.original_name }}"></a></div>
+
+  <div class="stack">
+    <div class="card stack">
+      <div class="rel">
+        <h3>Data zdjęcia</h3>
+        <div class="date-edit">
+          <input type="date" id="photo-date" value="{{ photo.taken_date|date:'Y-m-d' }}">
+        </div>
+      </div>
+      <div class="rel" data-rel="persons">
+        <h3>Osoby</h3>
+        <div class="rel-chips"></div>
+        <button type="button" class="add-rel" data-add-rel><span class="plus">+</span> Dodaj osoby</button>
+      </div>
+      <div class="rel" data-rel="albums">
+        <h3>Albumy</h3>
+        <div class="rel-chips"></div>
+        <button type="button" class="add-rel" data-add-rel><span class="plus">+</span> Dodaj do albumu</button>
+      </div>
+      <div class="rel" data-rel="printsets">
+        <h3>Do wywołania</h3>
+        <div class="rel-chips"></div>
+        <button type="button" class="add-rel" data-add-rel><span class="plus">+</span> Dodaj do wywołania</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <dl class="props">
+        <dt>Plik</dt><dd>{{ photo.original_name }}</dd>
+        <dt>Wymiary</dt><dd>{{ photo.width|default:"?" }} × {{ photo.height|default:"?" }} px</dd>
+        <dt>Rozmiar</dt><dd>{{ photo.file_size|filesizeformat }}</dd>
+        <dt>Dodano</dt><dd>{{ photo.uploaded_at|date:"d.m.Y H:i" }}</dd>
+        {% if photo.duplicate_pending %}<dt>Status</dt><dd><a class="badge dup" href="{% url 'photos:duplicates' %}">duplikat</a></dd>{% endif %}
+        {% if photo.source_zip %}<dt>Z archiwum</dt><dd>{{ photo.source_zip }}</dd>{% endif %}
+        {% if same_name %}<dt>Ta sama nazwa</dt><dd>{% for s in same_name %}<a href="{% url 'photos:photo_detail' s.pk %}">#{{ s.pk }}</a> {% endfor %}</dd>{% endif %}
+      </dl>
+    </div>
+
+    <div class="card detail-actions">
+      <form method="post" id="cover-form" class="inline-form" data-base="{% url 'photos:set_album_cover' 0 photo.pk %}">{% csrf_token %}
+        <button type="button" id="cover-btn">★ Ustaw jako okładkę albumu</button>
+      </form>
+      <form method="post" action="{% url 'photos:photo_delete' photo.pk %}" class="inline-form" data-confirm-title="Usunąć zdjęcie?" data-confirm="Zdjęcie zostanie usunięte z biblioteki. Tego nie można cofnąć.">{% csrf_token %}
+        <button class="danger" type="submit">Usuń zdjęcie</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

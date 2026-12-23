@@ -1,0 +1,44 @@
+{% extends "photos/base.html" %}
+{% block title %}Duplikaty{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="{% url 'photos:gallery' %}">Zdjęcia</a><span>›</span><strong>Duplikaty</strong></nav>
+<div class="page-head">
+  <h1>Duplikaty</h1>
+  {% if groups %}
+  <div class="actions">
+    <form method="post" action="{% url 'photos:auto_resolve_identical' %}" data-confirm-title="Usunąć identyczne kopie?" data-confirm="Z każdej grupy zostanie najstarsze zdjęcie." data-confirm-ok="Usuń kopie">
+      {% csrf_token %}<button type="submit">Usuń automatycznie identyczne kopie</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+{% for g in groups %}
+<form method="post" action="{% url 'photos:resolve_duplicates' %}" class="card dup-group stack" style="margin-bottom:14px">
+  {% csrf_token %}
+  <input type="hidden" name="key" value="{{ g.key }}">
+  <h2>{{ g.photos.0.original_name }} <span class="muted small">— {{ g.photos|length }} pliki{% if g.all_identical %} · wszystkie identyczne{% endif %}</span></h2>
+  <div class="items">
+    {% for p in g.photos %}
+    <div class="dup-item">
+      <a href="{% url 'photos:photo_detail' p.pk %}" target="_blank"><img src="{{ p.thumb_url }}" alt=""></a>
+      <div class="body">
+        <div><strong>#{{ p.pk }}</strong> · {{ p.width }}×{{ p.height }} · {{ p.file_size|filesizeformat }}</div>
+        <div class="muted">data: {% if p.taken_date %}{{ p.taken_date|date:"d.m.Y" }}{% else %}brak{% endif %}</div>
+        <div class="muted">dodano: {{ p.uploaded_at|date:"d.m.Y H:i" }}</div>
+        {% if p.source_zip %}<div class="muted">z: {{ p.source_zip }}</div>{% endif %}
+        {% if p.identical_count %}<div style="color:var(--warn)">identyczny plik jak {{ p.identical_count }} inne</div>{% else %}<div style="color:var(--accent)">inna zawartość</div>{% endif %}
+        <div class="decision">
+          <label><input type="radio" name="decision_{{ p.pk }}" value="keep" {% if forloop.first or not p.identical_count %}checked{% endif %}><span>Zachowaj</span></label>
+          <label><input type="radio" name="decision_{{ p.pk }}" value="delete" {% if not forloop.first and p.identical_count %}checked{% endif %}><span>Usuń</span></label>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div><button class="primary" type="submit">Zatwierdź decyzję</button></div>
+</form>
+{% empty %}
+<div class="card muted">Brak duplikatów do rozstrzygnięcia. 🎉</div>
+{% endfor %}
+{% endblock %}

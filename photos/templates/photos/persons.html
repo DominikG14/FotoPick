@@ -1,0 +1,39 @@
+{% extends "photos/base.html" %}
+{% load pl %}
+{% block title %}Osoby{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Osoby</h1>
+  <div class="actions"><button type="button" class="primary" data-open="new-person"><svg class="btn-plus" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Dodaj osobę</button></div>
+</div>
+{% if form.errors %}<ul class="messages"><li class="error">Taka osoba już istnieje.</li></ul>{% endif %}
+{% if persons %}
+<table class="list">
+  {% for p in persons %}
+  <tr>
+    <td>
+      <form method="post" action="{% url 'photos:person_edit' p.pk %}" class="inline-form rename">{% csrf_token %}
+        <input type="text" name="name" value="{{ p.name }}" maxlength="100" aria-label="Nazwa"><button class="small" type="submit">Zmień</button>
+      </form>
+    </td>
+    <td><a href="{% url 'photos:gallery' %}?person={{ p.pk }}">{{ p.n }} {{ p.n|pl:"zdjęcie,zdjęcia,zdjęć" }} →</a></td>
+    <td style="text-align:right">
+      <form method="post" action="{% url 'photos:person_delete' p.pk %}" class="inline-form" data-confirm-title="Usunąć „{{ p.name }}”?" data-confirm="Zdjęcia pozostaną w bibliotece.">{% csrf_token %}
+        <button class="small danger" type="submit">Usuń</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<div class="card muted empty">Nie dodano jeszcze żadnych osób.</div>{% endif %}
+{% endblock %}
+{% block modals %}
+<dialog id="new-person" class="modal" {% if form.errors %}data-autoopen{% endif %}>
+  <form method="post" class="stack">
+    {% csrf_token %}
+    <div class="modal-head"><h2>Nowa osoba</h2><button type="button" class="icon-btn" data-close aria-label="Zamknij">×</button></div>
+    <input type="text" name="name" placeholder="Imię, np. Ania" required maxlength="100" autofocus>
+    <div class="modal-actions"><button type="button" data-close>Anuluj</button><button class="primary" type="submit">Dodaj osobę</button></div>
+  </form>
+</dialog>
+{% endblock %}

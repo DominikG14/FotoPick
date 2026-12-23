@@ -1,0 +1,139 @@
+{% load static assets %}<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Zdjęcia{% endblock %} · FotoPick</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="{% asset 'photos/app.css' %}">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <script>try { var t = {small: 100, medium: 160, large: 260}[localStorage.getItem('fotopick-tile')]; if (t) document.documentElement.style.setProperty('--tile', t + 'px'); } catch (e) {}</script>
+</head>
+<body class="{% block body_class %}{% endblock %}" data-api="{% url 'photos:api_photo' 0 %}">
+<header class="appbar">
+  <a class="brand" href="{% url 'photos:gallery' %}">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-text">Foto<span>Pick</span></span>
+  </a>
+  <a class="btn primary" href="{% url 'photos:upload' %}{% if album.pk %}?album={{ album.pk }}{% endif %}">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    Dodaj zdjęcia
+  </a>
+</header>
+
+{% with u=request.resolver_match.url_name %}
+<nav class="sidebar" aria-label="Nawigacja">
+  <a class="side-link c-photos {% if u == 'gallery' or u == 'photo_detail' or u == 'new_photos' or u == 'duplicates' or u == 'upload' %}active{% endif %}" href="{% url 'photos:gallery' %}">
+    <span class="side-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span>
+    Zdjęcia
+    {% if nav_new_count or nav_dup_count %}<span class="side-dot" title="Są nowe zdjęcia lub duplikaty"></span>{% endif %}
+  </a>
+  <a class="side-link c-albums {% if u == 'albums' or u == 'album_detail' %}active{% endif %}" href="{% url 'photos:albums' %}">
+    <span class="side-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
+    Albumy
+  </a>
+  <a class="side-link c-print {% if u == 'printsets' or u == 'printset_detail' %}active{% endif %}" href="{% url 'photos:printsets' %}">
+    <span class="side-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></span>
+    Do wywołania
+  </a>
+  <a class="side-link c-persons {% if u == 'persons' %}active{% endif %}" href="{% url 'photos:persons' %}">
+    <span class="side-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg></span>
+    Osoby
+  </a>
+</nav>
+{% endwith %}
+
+<main>
+  {% if messages %}
+  <ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+{% block modals %}{% endblock %}
+
+<dialog id="picker" class="modal picker">
+  <div class="modal-head">
+    <h2 data-title>Wybierz</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Zamknij">×</button>
+  </div>
+  <div class="picker-tabs" role="tablist" hidden></div>
+  <input type="search" class="picker-search" placeholder="Szukaj…" autocomplete="off">
+  <nav class="picker-crumbs fb-crumbs" hidden></nav>
+  <ul class="picker-list"></ul>
+  <div class="picker-create">
+    <button type="button" class="picker-create-btn"><span class="plus">+</span><span data-create-label>Nowa</span></button>
+    <form class="picker-create-form" hidden>
+      <input type="text" name="name" required maxlength="150" autocomplete="off">
+      <div class="picker-parent" hidden><span class="muted small">w folderze</span>{% include "photos/_folder_field.html" %}</div>
+      <div class="modal-actions"><button type="button" data-cancel-create>Anuluj</button><button class="primary" type="submit">Utwórz</button></div>
+    </form>
+  </div>
+  <div class="modal-foot"><button type="button" class="primary" data-close>Gotowe</button></div>
+</dialog>
+
+<dialog id="folder-browser" class="modal folder-browser">
+  <div class="modal-head">
+    <h2 data-fb-title>Gdzie umieścić?</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Zamknij">×</button>
+  </div>
+  <nav class="fb-crumbs"></nav>
+  <ul class="fb-list"></ul>
+  <div class="fb-create" hidden>
+    <button type="button" class="picker-create-btn fb-create-btn"><span class="plus">+</span><span data-fb-create-label>Nowy album</span></button>
+    <form class="fb-create-form" hidden>
+      <input type="text" name="name" required maxlength="150" autocomplete="off" placeholder="Nazwa albumu">
+      <div class="modal-actions"><button type="button" data-fb-cancel-create>Anuluj</button><button class="primary" type="submit" data-fb-create-submit>Utwórz</button></div>
+    </form>
+  </div>
+  <div class="modal-actions fb-foot">
+    <button type="button" data-close>Anuluj</button>
+    <button type="button" class="primary" data-fb-choose>Wybierz to miejsce</button>
+  </div>
+</dialog>
+
+<form id="album-printset-form" method="post" hidden>
+  {% csrf_token %}<input type="hidden" name="printset"><input type="hidden" name="new_printset">
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+</form>
+
+<form id="album-move-form" method="post" hidden>
+  {% csrf_token %}<input type="hidden" name="parent"><input type="hidden" name="new_folder">
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+</form>
+
+<dialog id="album-delete" class="modal confirm album-delete">
+  <div class="confirm-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+  </div>
+  <h2 data-ad-title>Usunąć album?</h2>
+  <p class="muted">Zdjęcia zostaną w bibliotece.</p>
+  <form method="post" class="ad-options">
+    {% csrf_token %}
+    <button type="submit" name="mode" value="all" class="ad-option danger-option">
+      <strong>Razem z albumami w środku</strong><small data-ad-all></small>
+    </button>
+    <button type="submit" name="mode" value="only" class="ad-option">
+      <strong>Tylko ten album</strong><small data-ad-only></small>
+    </button>
+  </form>
+  <div class="modal-actions"><button type="button" data-close>Anuluj</button></div>
+</dialog>
+
+<dialog id="confirm" class="modal confirm">
+  <div class="confirm-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+  </div>
+  <h2 data-confirm-title>Na pewno?</h2>
+  <p class="muted" data-confirm-text></p>
+  <div class="modal-actions">
+    <button type="button" data-confirm-cancel>Anuluj</button>
+    <button type="button" class="danger solid" data-confirm-ok>Usuń</button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="{% asset 'photos/app.js' %}"></script>
+</body>
+</html>

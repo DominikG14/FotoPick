@@ -1,0 +1,51 @@
+{% extends "photos/base.html" %}
+{% block title %}Dodaj zdjęcia{% endblock %}
+{% block content %}
+{{ picker_catalog|json_script:"picker-catalog" }}
+<div class="page-head"><h1>Dodaj zdjęcia</h1></div>
+<div class="stack">
+  <form method="post" enctype="multipart/form-data" class="card stack">
+    {% csrf_token %}
+    <label id="dropzone" class="dropzone">
+      <input type="file" name="files" multiple accept="image/*,.zip,application/zip">
+      <div class="big">Przeciągnij zdjęcia lub pliki ZIP</div>
+      <div class="muted">albo kliknij, aby wybrać</div>
+    </label>
+    <div id="file-list" class="file-list"></div>
+    <div class="upload-album" data-upload-album>
+      <label>Do albumu</label>
+      <input type="hidden" name="album" value="{{ preselected_album.pk|default:'' }}">
+      <input type="hidden" name="new_album"><input type="hidden" name="new_album_parent">
+      <span class="rel-chips" {% if not preselected_album %}hidden{% endif %}>
+        <span class="rel-chip rel-albums"><span data-album-label>{{ preselected_album.full_path|default:'' }}</span><button type="button" data-clear-album title="Bez albumu">×</button></span>
+      </span>
+      <button type="button" class="add-rel" data-pick-album><span class="plus">+</span> <span data-pick-label>{% if preselected_album %}Zmień album{% else %}Wybierz lub utwórz album{% endif %}</span></button>
+    </div>
+    <div><button id="upload-submit" class="primary" type="submit" disabled>Wgraj</button></div>
+  </form>
+
+  {% if result %}
+  <div class="card stack">
+    <div class="upload-summary">
+      <span><strong>{{ result.added|length }}</strong> dodano</span>
+      {% if target_album %}<a href="{{ target_album.get_absolute_url }}">do albumu „{{ target_album.name }}” →</a>{% endif %}
+      {% if result.duplicates %}<a href="{% url 'photos:duplicates' %}"><strong>{{ result.duplicates|length }}</strong> duplikaty →</a>{% endif %}
+      {% if result.skipped %}<span class="muted"><strong>{{ result.skipped|length }}</strong> pominięto</span>{% endif %}
+    </div>
+    {% if result.added %}
+    <div class="grid">
+      {% for p in result.added|slice:":24" %}
+      <div class="tile is-new"><a class="img" href="{% url 'photos:photo_detail' p.pk %}"><img src="{{ p.thumb_url }}" alt=""></a></div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if result.skipped %}
+    <details><summary>Pominięte pliki</summary>
+      <ul class="small">{% for name, reason in result.skipped %}<li>{{ name }} — <span class="muted">{{ reason }}</span></li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+    <div><a class="btn primary" href="{% url 'photos:new_photos' %}">Przejdź do nowych →</a></div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

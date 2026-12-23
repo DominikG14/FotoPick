@@ -1,0 +1,26 @@
+{% with c=a.cover_photo %}
+<div class="tile folder-tile album-card-wrap"
+     data-album-id="{{ a.pk }}" data-name="{{ a.name }}" data-parent="{{ a.parent_id|default:'' }}" data-cover="{{ a.cover_id|default:'' }}"
+     data-edit-url="{{ a.get_absolute_url }}" data-delete-url="{% url 'photos:album_delete' a.pk %}">
+  <a class="folder-link" href="{{ a.get_absolute_url }}" {% if c %}style="background-image:url('{{ c.thumb_url }}')"{% endif %}>
+    {% if not c %}<svg class="folder-empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>{% endif %}
+    <span class="folder-label">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span class="folder-name">{{ a.name }}</span>
+    </span>
+  </a>
+  <label class="check" title="Zaznacz album (Shift + klik zaznacza zakres)"><input type="checkbox" class="album-check" value="{{ a.pk }}"></label>
+  <div class="dots-menu on-card">
+    <button type="button" class="dots-btn" aria-label="Opcje albumu" aria-haspopup="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    </button>
+    <div class="dots-list" hidden>
+      <button type="button" data-folder-edit>Edytuj</button>
+      <button type="button" data-album-move="{{ a.pk }}" data-name="{{ a.name }}" data-move-url="{% url 'photos:album_move' a.pk %}">Przenieś</button>
+      <a href="{% url 'photos:album_download' a.pk %}?all=1">Pobierz album</a>
+      <button type="button" data-album-printset="{% url 'photos:album_to_printset' a.pk %}" data-name="{{ a.name }}">Dodaj do wywołania</button>
+      <button type="button" class="danger" data-folder-delete>Usuń</button>
+    </div>
+  </div>
+</div>
+{% endwith %}

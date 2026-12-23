@@ -1,0 +1,17 @@
+{% extends "photos/base.html" %}
+{% load pl %}
+{% block title %}Nowe zdjęcia{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="{% url 'photos:gallery' %}">Zdjęcia</a><span>›</span><strong>Nowe</strong></nav>
+<div class="page-head">
+  <h1>Nowe zdjęcia</h1>
+  {% if total %}
+  <div class="actions">
+    <form method="post" action="{% url 'photos:mark_all_seen' %}" data-confirm-title="Oznaczyć wszystkie jako przejrzane?" data-confirm="Zdjęcia przestaną być oznaczone jako nowe ({{ total }})." data-confirm-ok="Oznacz" data-confirm-safe>
+      {% csrf_token %}<button class="primary" type="submit">✓ Oznacz wszystkie jako przejrzane</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% include "photos/_grid.html" with show_quick_seen=True %}
+{% endblock %}

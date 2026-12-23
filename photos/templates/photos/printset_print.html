@@ -1,0 +1,21 @@
+{% load pl %}
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>{{ printset.name }} — druk</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; }
+  .bar { padding: 12px 18px; background: linear-gradient(135deg, #a78bfa, #f472b6 55%, #fb923c); color: #fff; display: flex; gap: 12px; align-items: center; font-weight: 600; }
+  .bar button { border: 0; border-radius: 999px; background: #fff; color: #2a2541; font-weight: 700; cursor: pointer; }
+  .bar button { font: inherit; padding: 6px 12px; }
+  .page { page-break-after: always; break-after: page; display: flex; align-items: center; justify-content: center; height: 100vh; padding: 0; }
+  .page img { max-width: 100%; max-height: 100%; object-fit: contain; image-orientation: from-image; }
+  @media print { .bar { display: none; } @page { margin: 5mm; } .page { height: calc(100vh - 10mm); } }
+</style>
+</head>
+<body>
+<div class="bar"><strong>{{ printset.name }}</strong> · {{ photos|length }} {{ photos|length|pl:"zdjęcie,zdjęcia,zdjęć" }} <button onclick="window.print()">🖨 Drukuj</button></div>
+{% for p in photos %}<div class="page"><img src="{{ p.image.url }}" alt="{{ p.original_name }}"></div>{% endfor %}
+</body>
+</html>

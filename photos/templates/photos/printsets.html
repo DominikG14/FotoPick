@@ -1,0 +1,41 @@
+{% extends "photos/base.html" %}
+{% load pl %}
+{% block title %}Do wywołania{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Do wywołania</h1>
+  <div class="actions"><button type="button" class="primary" data-open="new-printset"><svg class="btn-plus" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nowe do wywołania</button></div>
+</div>
+{% if printsets %}
+<div class="grid-head">
+  <span class="count-label">{{ printsets|length }} {{ printsets|length|pl:"lista,listy,list" }}</span>
+  {% include "photos/_tile_size.html" %}
+</div>
+<div class="grid">
+  {% for ps in printsets %}
+  <a class="tile ps-tile" href="{{ ps.get_absolute_url }}" title="{{ ps.name }}">
+    <span class="ps-mosaic n{{ ps.photos.all|slice:':4'|length }}">
+      {% for p in ps.photos.all|slice:":4" %}<img src="{{ p.thumb_url }}" alt="" loading="lazy">{% empty %}<svg class="ps-empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>{% endfor %}
+    </span>
+    <span class="ps-status status-{{ ps.status }}">{{ ps.get_status_display }}</span>
+    <span class="ps-label">
+      <span class="ps-name">{{ ps.name }}</span>
+      <span class="ps-count">{{ ps.n }} {{ ps.n|pl:"zdjęcie,zdjęcia,zdjęć" }}</span>
+    </span>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card muted empty">Pusto</div>
+{% endif %}
+{% endblock %}
+{% block modals %}
+<dialog id="new-printset" class="modal">
+  <form method="post" class="stack">
+    {% csrf_token %}<input type="hidden" name="status" value="draft">
+    <div class="modal-head"><h2>Nowe do wywołania</h2><button type="button" class="icon-btn" data-close aria-label="Zamknij">×</button></div>
+    <input type="text" name="name" placeholder="Nazwa" required maxlength="150" autofocus>
+    <div class="modal-actions"><button type="button" data-close>Anuluj</button><button class="primary" type="submit">Utwórz</button></div>
+  </form>
+</dialog>
+{% endblock %}

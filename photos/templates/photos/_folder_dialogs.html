@@ -1,0 +1,12 @@
+<dialog id="folder-edit" class="modal">
+  <form method="post" class="stack">
+    {% csrf_token %}
+    <input type="hidden" name="form" value="edit">
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <div class="modal-head"><h2>Edytuj album</h2><button type="button" class="icon-btn" data-close aria-label="Zamknij">×</button></div>
+    <div><label>Nazwa</label><input type="text" name="name" required maxlength="150"></div>
+    <div><label>Folder nadrzędny</label>{% include "photos/_folder_field.html" %}</div>
+    {% include "photos/_cover_picker.html" with cover_id="" %}
+    <div class="modal-actions"><button type="button" data-close>Anuluj</button><button class="primary" type="submit">Zapisz</button></div>
+  </form>
+</dialog>

@@ -1,0 +1,61 @@
+{% extends "photos/base.html" %}
+{% block title %}{{ album.name }}{% endblock %}
+{% block content %}
+<nav class="crumbs">
+  <a href="{% url 'photos:albums' %}">Albumy</a>
+  {% for a in breadcrumbs %}<span>›</span><a href="{{ a.get_absolute_url }}">{{ a.name }}</a>{% endfor %}
+  <span>›</span><strong>{{ album.name }}</strong>
+</nav>
+<div class="page-head">
+  <h1>{{ album.name }}</h1>
+  <div class="actions">
+    {% if has_children %}
+    <div class="seg view-switch">
+      <a href="{{ album.get_absolute_url }}" class="{% if not show_all %}on{% endif %}">Ten folder</a>
+      <a href="{{ album.get_absolute_url }}?all=1" class="{% if show_all %}on{% endif %}">Cały album</a>
+    </div>
+    {% endif %}
+    <button type="button" class="primary" data-open="add-photos"><svg class="btn-plus" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Dodaj zdjęcia</button>
+    <button type="button" data-open="new-child"><svg class="btn-plus" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Dodaj folder</button>
+    <div class="dots-menu">
+      <button type="button" class="dots-btn" aria-label="Opcje albumu" aria-haspopup="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+      </button>
+      <div class="dots-list" hidden>
+        <button type="button" data-open="edit-album" data-cover-album="{{ album.pk }}">Edytuj</button>
+        <button type="button" data-album-move="{{ album.pk }}" data-name="{{ album.name }}" data-move-url="{% url 'photos:album_move' album.pk %}">Przenieś</button>
+        <a href="{% url 'photos:album_download' album.pk %}?all=1">Pobierz album</a>
+        <button type="button" data-album-printset="{% url 'photos:album_to_printset' album.pk %}" data-name="{{ album.name }}">Dodaj do wywołania</button>
+        <button type="button" class="danger" data-album-delete="{{ album.pk }}" data-name="{{ album.name }}" data-delete-url="{% url 'photos:album_delete' album.pk %}">Usuń</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% include "photos/_grid.html" %}
+{% endblock %}
+
+{% block modals %}
+{% include "photos/_add_photos.html" %}
+{% if folders %}{% include "photos/_folder_dialogs.html" %}{% include "photos/_album_bar.html" %}{% endif %}
+
+<dialog id="new-child" class="modal">
+  <form method="post" class="stack">
+    {% csrf_token %}<input type="hidden" name="form" value="child">
+    <div class="modal-head"><h2>Nowy folder</h2><button type="button" class="icon-btn" data-close aria-label="Zamknij">×</button></div>
+    <input type="text" name="name" placeholder="Nazwa" required maxlength="150" autofocus>
+    <div class="modal-actions"><button type="button" data-close>Anuluj</button><button class="primary" type="submit">Dodaj folder</button></div>
+  </form>
+</dialog>
+
+<dialog id="edit-album" class="modal" data-album-id="{{ album.pk }}" {% if form.errors %}data-autoopen{% endif %}>
+  <form method="post" class="stack">
+    {% csrf_token %}<input type="hidden" name="form" value="edit">
+    <div class="modal-head"><h2>Edytuj album</h2><button type="button" class="icon-btn" data-close aria-label="Zamknij">×</button></div>
+    <div><label>Nazwa</label>{{ form.name }}</div>
+    <div><label>Folder nadrzędny</label>{% include "photos/_folder_field.html" with value=form.parent.value exclude=album.pk %}{{ form.parent.errors }}</div>
+    {% include "photos/_cover_picker.html" with cover_id=album.cover_id %}
+    <div class="modal-actions"><button type="button" data-close>Anuluj</button><button class="primary" type="submit">Zapisz</button></div>
+  </form>
+</dialog>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% comment %}Przechodzenie między stronami siatki: ‹ Strona [N] z M ›. compact – wersja na górę siatki.{% endcomment %}
+{% if page.paginator.num_pages > 1 %}
+<nav class="pagination{% if compact %} compact{% endif %}" aria-label="Strony">
+  {% if page.has_previous %}
+  <a class="btn" href="?{{ querystring }}&page={{ page.previous_page_number }}" title="Poprzednia strona"><svg class="chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>{% if not compact %}<span>Poprzednia</span>{% endif %}</a>
+  {% else %}
+  <span class="btn disabled" aria-disabled="true"><svg class="chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>{% if not compact %}<span>Poprzednia</span>{% endif %}</span>
+  {% endif %}
+  <label class="page-jump">
+    <span class="muted">Strona</span>
+    <input type="number" min="1" max="{{ page.paginator.num_pages }}" value="{{ page.number }}"
+           data-page-jump="?{{ querystring }}&page=" aria-label="Przejdź do strony">
+    <span class="muted">z {{ page.paginator.num_pages }}</span>
+  </label>
+  {% if page.has_next %}
+  <a class="btn" href="?{{ querystring }}&page={{ page.next_page_number }}" title="Następna strona">{% if not compact %}<span>Następna</span>{% endif %}<svg class="chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+  {% else %}
+  <span class="btn disabled" aria-disabled="true">{% if not compact %}<span>Następna</span>{% endif %}<svg class="chev" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
+  {% endif %}
+</nav>
+{% endif %}
